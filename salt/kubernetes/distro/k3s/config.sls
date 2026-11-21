@@ -27,6 +27,18 @@ k3s_kubelet_config_{{ kubelet_config_name }}:
     - require:
         - file: k3s_config
 {%- endfor %}
+{%- for path,contents in k3s.distro_config.extra_files.items() %}
+k3s_extra_file_{{ path }}:
+  file.managed:
+    - name: {{ path }}
+    - contents: {{ contents|yaml_encode }}
+    - makedirs: True
+    - replace: True
+    - user: {{k3s.user}}
+    - group: {{k3s.group|default(k3s.user)}}
+    - require:
+        - file: k3s_config
+{%- endfor %}
 k3s_registry_mirror:
   file.managed:
     - name: {{ k3s.distro_config.registries_file }}

@@ -14,6 +14,9 @@ k3s:
     - require:
       - file: k3s_config
       - file: k3s_registry_mirror
+{%- for path in k3s.distro_config.extra_files %}
+      - file: k3s_extra_file_{{ path }}
+{%- endfor %}
     - retry:
         until: True
         attempts: 2
@@ -31,6 +34,9 @@ k3s-running:
       - file: k3s_registry_mirror
 {%- for kubelet_config_name in k3s.distro_config.kubelet_configs %}
       - file: k3s_kubelet_config_{{ kubelet_config_name }}
+{%- endfor %}
+{%- for path in k3s.distro_config.extra_files %}
+      - file: k3s_extra_file_{{ path }}
 {%- endfor %}
 
 {% endmacro %}
